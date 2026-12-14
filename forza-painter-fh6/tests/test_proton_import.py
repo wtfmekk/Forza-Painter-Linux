@@ -192,3 +192,10 @@ def test_restore_refuses_changed_layer_pointers(tmp_path,monkeypatch):
     monkeypatch.setattr(bridge,'run_helper',lambda *a,**k:pytest.fail('must not write stale addresses'))
     with pytest.raises(ImportBridgeError,match="pointers changed"):
         bridge.restore(plan)
+
+
+def test_import_template_limit(tmp_path):
+    path = geometry(tmp_path)
+    assert make_import_payload(path, 3000)["visible_layers"] == 2
+    with pytest.raises(ImportBridgeError, match="100–3000"):
+        make_import_payload(path, 3001)

@@ -11,7 +11,8 @@ from tkinter import BOTH, LEFT, RIGHT, X, BooleanVar, Button, Canvas, Checkbutto
 from app import App, LANGUAGES
 from app_config import GENERATED_OUTPUT_DIR, Theme
 from app_paths import ROOT
-from generator_backend import GENERATOR_EXE, USER_SETTINGS_DIR, build_generator_env
+from generator_backend import (GENERATOR_EXE, USER_SETTINGS_DIR, build_generator_env,
+                               merged_settings_values, validate_generation_layers)
 from i18n import tr
 from ui_preferences import load_ui_preferences, save_ui_preferences
 from proton_import import BridgeConfig, ProtonImportBridge
@@ -523,6 +524,16 @@ class LinuxApp(LiveryLimitsUI, App):
         if self.region_workflow_running or self.bridge_busy:
             self.log_line("Wait for the current operation before starting image generation.")
             return
+        profile = self._selected_setting()
+        if profile:
+            custom = self._custom_values() if self.use_custom_settings.get() == "1" else {}
+            values = merged_settings_values(profile, custom)
+            try:
+                validate_generation_layers(values.get("stopAt", "3000"))
+            except ValueError as exc:
+                self.log_line(str(exc))
+                self.status.set(str(exc))
+                return
         super().start_generate()
 
 
@@ -530,7 +541,7 @@ class LinuxApp(LiveryLimitsUI, App):
         if key == "generate_step_run_hint":
             kwargs.setdefault("bg", self._parent_bg(parent))
             kwargs.setdefault("fg", Theme.TEXT)
-            return Label(parent, text="Generate JSON and PNG previews. View saved JSON on the Preview tab.", **kwargs)
+            return Label(parent, text="Choose 1–3000 layers. Allow 4 slots for boundary masks and 1 for a visible background when importing.", **kwargs)
         return super()._label(parent, key, **kwargs)
 
     def log_line(self, message):

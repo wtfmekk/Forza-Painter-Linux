@@ -230,6 +230,19 @@ def parse_settings(path: Path) -> dict[str, str]:
     return values
 
 
+MAX_GENERATION_LAYERS = 3000
+
+
+def validate_generation_layers(value):
+    """Reject oversized jobs before writing settings or starting a worker."""
+    try:
+        layers = int(value)
+    except (TypeError, ValueError):
+        layers = 0
+    if not 1 <= layers <= MAX_GENERATION_LAYERS:
+        raise ValueError(f"Choose 1–{MAX_GENERATION_LAYERS} layers. Larger decals may fail to reload in FH6.")
+
+
 def merged_settings_values(
     base_setting: SettingProfile, custom_values: dict[str, str]
 ) -> dict[str, str]:

@@ -26,3 +26,14 @@ def test_invalid_input_is_rejected_before_starting_generator(tmp_path):
               "--output", str(tmp_path / "result")])
     assert error.value.code == 2
     assert not (tmp_path / "result.json").exists()
+
+
+def test_offline_generation_rejects_oversized_preset(tmp_path, capsys):
+    image = tmp_path / "input.png"
+    image.touch()
+    settings = tmp_path / "large.ini"
+    settings.write_text("stopAt = 3001\n")
+    with pytest.raises(SystemExit) as error:
+        main([str(image), "--settings", str(settings), "--output", str(tmp_path / "result")])
+    assert error.value.code == 2
+    assert "1–3000" in capsys.readouterr().err

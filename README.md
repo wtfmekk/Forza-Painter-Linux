@@ -52,6 +52,10 @@ cd Forza-Painter-Linux
 
 ## Create your first design
 
+The Generate tab and offline launcher accept 1–3,000 generated layers. Larger decals can appear to save in FH6 but fail to reload. Oversized requests stop before generation starts. Sharp Decals still defaults to 1,800.
+
+For a 3,000-layer template, use at most **2,996** generated layers with four boundary masks, or **2,995** if the background is also visible. Reduce the budget further for any extra text or smaller surface limit. The Livery Limits override does not change the generator or import cap.
+
 1. Open **Generate** and choose a PNG with a transparent background. A high-contrast logo makes a good first test.
 2. Leave **Sharp Decals** selected. Choose a layer budget that fits your target surface, allowing space for any masks or additional text.
 3. Start generation and inspect the periodic previews. Open the final JSON in **Preview** to check small gaps, corners and lettering.

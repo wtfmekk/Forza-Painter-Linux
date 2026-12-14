@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 
 from app_paths import ROOT
-from generator_backend import GENERATOR_EXE, build_generator_env
+from generator_backend import GENERATOR_EXE, build_generator_env, parse_settings, validate_generation_layers
 from gpu_devices import list_gpu_devices
 
 
@@ -33,6 +33,10 @@ def main(argv=None):
     for path in (args.image, args.settings, args.resume):
         if path is not None and not path.is_file():
             parser.error(f"File does not exist: {path}")
+    try:
+        validate_generation_layers(parse_settings(args.settings).get("stopAt", "3000"))
+    except ValueError as exc:
+        parser.error(str(exc))
     if not GENERATOR_EXE.is_file():
         parser.error(f"Build the native generator first: {GENERATOR_EXE}")
     output = args.output.expanduser().resolve()

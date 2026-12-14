@@ -46,3 +46,31 @@ def test_launcher_opens_json_in_import_and_images_in_generation(monkeypatch,tmp_
     assert calls[0]==('images',[str(tmp_path/'photo.png')],{'ui_scale':1.5})
     assert calls[1]==('json',[tmp_path/'sample.JSON'],{'navigate':True})
     assert calls[2]==('run',)
+
+
+def test_generation_limit_respects_custom_and_profile_settings(tmp_path, monkeypatch):
+    preset = tmp_path / "preset.ini"
+    preset.write_text("stopAt = 3001\n")
+    messages, started = [], []
+    custom = {"stopAt": "3001"}
+    fake = LinuxApp.__new__(LinuxApp)
+    fake.__dict__.update(
+        region_workflow_running=False, bridge_busy=False,
+        _selected_setting=lambda: SimpleNamespace(path=preset),
+        use_custom_settings=SimpleNamespace(get=lambda: "1"),
+        _custom_values=lambda: custom, log_line=messages.append,
+        status=SimpleNamespace(set=messages.append),
+    )
+    monkeypatch.setattr(linux_gui.App, "start_generate", lambda self: started.append(True))
+    for value in ("3001", "", "0", "invalid"):
+        custom["stopAt"] = value
+        LinuxApp.start_generate(fake)
+        assert "3000" in messages[-1]
+    fake.use_custom_settings.get = lambda: "0"
+    LinuxApp.start_generate(fake)
+    assert not started
+    fake.use_custom_settings.get = lambda: "1"
+    for value in ("1800", "3000"):
+        custom["stopAt"] = value
+        LinuxApp.start_generate(fake)
+    assert len(started) == 2
