@@ -1,0 +1,5 @@
+psutil>=5.9.0
+pillow>=10.4.0
+numpy>=2.2.0
+opencv-python-headless>=4.10.0.84
+# Tk must be supplied by the OS Python installation. pywin32 is Windows-only.
